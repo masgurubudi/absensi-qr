@@ -934,7 +934,7 @@ function terapkanSiswa(){
 function muatSiswa(){
   try {
     var c = localStorage.getItem("kelola-siswa-demo");
-    if (c){ var g = gabungSiswa(JSON.parse(c)); SISWA_NONAKTIF = g.nonaktif; SISWA_TAMBAHAN = g.tambahan; STUDENTS = hitungDaftarEfektif(); }
+    if (c){ var g = gabungSiswa(JSON.parse(c)); SISWA_NONAKTIF = g.nonaktif; SISWA_TAMBAHAN = g.tambahan; terapkanSiswa(); }
   } catch(e){}
   /* Versi demo: Kelola Siswa hanya dari perangkat ini (cache lokal).
      Tidak ada pengambilan dari server. */
