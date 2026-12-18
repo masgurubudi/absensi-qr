@@ -1,9 +1,9 @@
-/* Service worker — Absensi Siswa QR (versi demo).
-   Menyimpan app shell di HP sehingga halaman bisa dibuka tanpa internet setelah
-   sekali dimuat dengan internet. Hanya file aplikasi sendiri yang di-cache.
-   Versi demo: tidak ada data yang dikirim ke server; semua catatan hanya
-   tersimpan di perangkat ini. */
-var CACHE = "absensi-qr-demo-v1";
+/* Service worker — Absensi Siswa QR (versi demo Versi 2.2).
+   Menyimpan app shell di HP sehingga halaman bisa dibuka tanpa internet
+   setelah sekali dimuat dengan internet. Hanya file aplikasi sendiri yang
+   di-cache. Versi demo: tidak ada data yang dikirim ke server; semua
+   catatan hanya tersimpan di perangkat ini. */
+var CACHE = "absensi-qr-demo-v22";
 var APP_SHELL = [
   "./",
   "./index.html",

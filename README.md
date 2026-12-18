@@ -1,48 +1,71 @@
 # Aplikasi Absensi Siswa QR — Versi Demo (untuk Sosialisasi)
 
-Salinan aplikasi Absensi Siswa QR "Presensi Siswa" (versi demo untuk sosialisasi ke sekolah lain)
-untuk diperkenalkan ke sekolah lain. Tampilannya dan cara kerjanya persis sama
-dengan aplikasi sebenarnya, dengan 3 perbedaan:
+Demo aplikasi Absensi Siswa QR "Presensi Siswa" **Versi 2.2** untuk
+diperkenalkan ke sekolah lain (produk Toko RASA, rasa.web.id). Menu dan
+fiturnya sama persis dengan aplikasi sebenarnya, dengan perbedaan:
 
-1. **Data contoh, bukan data asli** — 12 siswa fiktif (VII A, VIII B, IX C;
-   NIS 2401–2412). Bukan data siswa asli.
-2. **PIN demo (bukan PIN asli)** — Scan Absensi dan Rekap Guru memakai PIN Guru,
-   Kartu & QR memakai PIN Super Admin, Orang Tua tanpa PIN — seperti aplikasi
-   sebenarnya, supaya terlihat bahwa menu guru/admin dijaga PIN. Bedanya, di
-   demo PIN apa saja diterima, yang penting diisi.
-3. **Tanpa cloud** — tidak ada Firebase/Firestore. Semua catatan hanya tersimpan
-   di perangkat yang membuka halaman ini (IndexedDB) dan tidak pernah dikirim
+1. **Satu aplikasi untuk guru + orang tua** — menu beranda dari atas:
+   Scan Absensi, Rekap Wali Kelas, Laporan, **Orang Tua**, Koreksi Absensi,
+   Pengaturan. (Di aplikasi sebenarnya menu Orang Tua berupa tautan terpisah.)
+2. **Data contoh, bukan data asli** — 12 siswa fiktif (VII A, VIII B, IX C;
+   NIS 2401–2412) dengan data contoh ringan relatif terhadap hari ini
+   (5 hari sekolah terakhir) supaya Rekap, Laporan, dan Orang Tua langsung
+   terlihat isinya. Di menu Pengaturan ada tombol **Atur Ulang Data Contoh**
+   dan **Kosongkan Data Demo**.
+3. **PIN demo (bukan PIN asli)** — menu guru/admin tetap dijaga PIN seperti
+   aslinya, tetapi di demo PIN apa saja diterima, yang penting diisi.
+   Menu Orang Tua tanpa PIN.
+4. **Tanpa cloud** — tidak ada Firebase/Firestore. Semua catatan, jadwal,
+   dan audit hanya tersimpan di perangkat yang membuka halaman ini
+   (localStorage/IndexedDB demo yang terisolasi) dan tidak pernah dikirim
    ke mana pun. Pengaturan Jadwal hanya berlaku di perangkat ini.
+5. **Branding netral** — "Nama Sekolah Anda", tanpa nama/logo sekolah asli.
 
-Mulai dari kosong: tidak ada catatan kehadiran awal — semua tercatat dari scan
-atau penandaan yang dilakukan di perangkat ini.
+## Fitur (sama seperti Versi 2.2)
+
+- Scan 4 mode: Datang, Sholat Dhuhur, Berhalangan, Pulang + CARA CADANGAN;
+  daftar Belum Hadir/Belum Pulang bergantian (5 nama terlihat, bergulir).
+- Rekap Wali Kelas: Tandai Sakit/Izin, tampilan Harian, saklar Lihat/
+  Sembunyikan; siswa sakit/izin/alpa tampil sholat "—", keterangan
+  "Tidak Sekolah".
+- Laporan: pilihan tanggal; daftar gabungan Sakit/Ijin/Alpa, Tidak Sholat,
+  Tidak Absen Pulang; Laporan Kehadiran & Sholat Mingguan/Bulanan/rentang
+  dengan kolom jumlah T/S/I/A/B dan ✓/H/×, % bulanan, unduh CSV.
+- Orang Tua: pantau kehadiran anak hari ini, ringkasan bulan ini, riwayat
+  minggu dan bulan ini.
+- Koreksi Absensi: selalu 4 baris (Datang/Sholat Dhuhur/Berhalangan/Pulang)
+  + Tambah per baris, Tambah Catatan, Hapus per-mode, audit lokal.
+- Pengaturan: kartu siswa + unduh PDF, Pengaturan Jadwal (termasuk Hari
+  Libur, Hari Tanpa Sholat, awal waktu Sholat Dhuhur), Kelola Siswa
+  (nonaktifkan + tambah siswa pindahan), atur ulang data demo.
+- Bekerja offline setelah sekali dimuat (service worker + penyimpanan lokal).
 
 ## File
 
 | File | Isi |
 |---|---|
-| `index.html` | Aplikasi (satu halaman: Scan, Rekap Guru, Orang Tua, Kartu & QR) |
+| `index.html` | Aplikasi demo (satu halaman, 6 menu) |
 | `roster.js` | Daftar 12 siswa contoh (fiktif) |
-| `jsQR.min.js` | Pustaka baca QR cadangan (lokal, v1.4.0) |
-| `qrcode.min.js` | Pustaka gambar QR kartu (lokal, qrcodejs 1.0.0) |
+| `jsQR.min.js` | Pustaka baca QR cadangan (lokal) |
+| `qrcode.min.js` | Pustaka gambar QR kartu (lokal) |
 | `sw.js` | Service worker — menyimpan app shell di HP |
-| `manifest.webmanifest` | Manifest PWA (nama, ikon, tampil layar penuh) |
+| `manifest.webmanifest` | Manifest PWA |
 
-Ikon aplikasi (`icon-192.png`, `icon-512.png`) tidak ikut di-repo ini — ikon
-instalasi PWA memakai bawaan saja, sama seperti aplikasi sebenarnya.
+Ikon aplikasi (`icon-192.png`, `icon-512.png`) tidak ikut di-repo ini.
 
-## Fitur (sama seperti aplikasi sebenarnya)
+## Cara memperbarui demo (penyamaan berikutnya)
 
-- 4 mode scan: Datang, Sholat Dhuhur, Pulang, Scan Berhalangan — dengan aturan
-  yang sama (masuk 07.00, terlambat lewat 07.00; pulang Senin 14.40,
-  Selasa–Kamis 14.00, Jumat 11.00; Sabtu libur).
-- Pemindai kamera + cara cadangan (ketuk kartu nama / ketik NIS atau nama).
-- Pencari siswa "Ketik NAMA atau NIS" di semua tempat, otomatis kosong saat
-  panel/menu ditinggalkan.
-- Rekap Harian, Mingguan, Bulanan, dan Sholat Dhuhur + unduh CSV; form Tandai
-  Sakit/Izin oleh wali kelas.
-- Halaman Orang Tua untuk memantau kehadiran anak; halaman Kartu & QR untuk
-  mengunduh/mencetak kartu siswa.
-- Bekerja offline setelah sekali dimuat (service worker + IndexedDB).
+Demo diturunkan otomatis dari aplikasi asli, jangan diedit manual:
+
+```
+python3 ~/workspace/absensi-split/build.py       # rakit guru/ + ortu/ asli
+python3 ~/workspace/absensi-split/build-demo.py  # rakit demo ke staging ini
+```
+
+`build-demo.py` membaca `absensi-split/guru/index.html` sebagai basis
+(tampilan/fitur sama persis prototipe), mencangkok menu Orang Tua dari
+`absensi-split/ortu/index.html`, lalu menerapkan perbedaan demo di atas.
+Output guru/ortu asli tidak diubah oleh skrip demo. Setelah build, periksa
+staging ini lalu push repo `masgurubudi/absensi-qr`.
 
 Buka: https://masgurubudi.github.io/absensi-qr/
