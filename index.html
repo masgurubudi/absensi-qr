@@ -4888,8 +4888,17 @@ function renderOrtu(s){
     '<div><div style="font-weight:800;font-size:1.15rem">'+s.nama+'</div>' +
     '<div style="color:var(--ink2)">Kelas '+s.kelas+' · NIS <span class="mono">'+s.nis+'</span> · Nama Sekolah Anda</div></div></div>' +
     '<div class="today-grid3">'+boxDatang+boxSholat+boxPulang+'</div>' +
-    '<p style="margin:0 0 6px">Ringkasan kehadiran bulan ini: hadir <b>'+rb.hadir+' hari</b>, terlambat <b>'+rb.telat+' kali</b>, sakit <b>'+rb.sakit+' hari</b>, izin <b>'+rb.izin+' hari</b>, tidak hadir tanpa keterangan (alpa) <b>'+rb.alpa+' hari</b> dari '+rb.total+' hari sekolah yang sudah berjalan.</p>' +
-    '<p style="margin:0">Ringkasan sholat dhuhur bulan ini: sudah sholat <b>'+rs.sudah+' kali</b>, berhalangan <b>'+rs.halangan+' kali</b>, tidak sholat <b>'+rs.tidak+' kali</b>.</p></div>' +
+    '<div style="margin:0 0 10px"><p style="margin:0 0 4px"><b>Ringkasan kehadiran bulan ini:</b></p>' +
+    '<div>Hadir: <b>'+rb.hadir+' hari</b></div>' +
+    '<div>Terlambat: <b>'+rb.telat+' kali</b></div>' +
+    '<div>Sakit: <b>'+rb.sakit+' hari</b></div>' +
+    '<div>Izin: <b>'+rb.izin+' hari</b></div>' +
+    '<div>Tidak hadir tanpa keterangan (alpa): <b>'+rb.alpa+' hari</b></div>' +
+    '<div>Hari sekolah yang sudah berjalan: <b>'+rb.total+' hari</b></div></div>' +
+    '<div style="margin:0"><p style="margin:0 0 4px"><b>Ringkasan sholat dhuhur bulan ini:</b></p>' +
+    '<div>Sudah sholat: <b>'+rs.sudah+' kali</b></div>' +
+    '<div>Berhalangan: <b>'+rs.halangan+' kali</b></div>' +
+    '<div>Tidak sholat: <b>'+rs.tidak+' kali</b></div></div></div>' +
     tabelRiwayat("Riwayat Minggu Ini", rowsMinggu) +
     tabelRiwayat("Riwayat Bulan Ini ("+now.toLocaleDateString("id-ID",{month:"long", year:"numeric"})+")", rowsBulan) +
     '<p class="lead" style="margin-top:12px">Data di atas berasal dari pindaian QR dan penandaan wali kelas. Halaman ini hanya menampilkan data anak yang dicari dan tidak dapat mengubah catatan absensi.</p>';
