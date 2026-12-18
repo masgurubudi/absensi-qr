@@ -20,6 +20,15 @@ fiturnya sama persis dengan aplikasi sebenarnya, dengan perbedaan:
    (localStorage/IndexedDB demo yang terisolasi) dan tidak pernah dikirim
    ke mana pun. Pengaturan Jadwal hanya berlaku di perangkat ini.
 5. **Branding netral** — "Nama Sekolah Anda", tanpa nama/logo sekolah asli.
+6. **Keempat mode tampil juga hari Jumat** — kartu Absen Datang, Absen
+   Sholat, Berhalangan, dan Absen Pulang muncul dan bisa dipakai di demo
+   pada hari biasa dan hari Jumat. Catatan Sholat/Berhalangan hari Jumat
+   tampil apa adanya di Rekap, Laporan, dan Orang Tua; siswa tanpa catatan
+   tetap netral "—", bukan Tidak Sholat. (Di aplikasi sebenarnya mode
+   Sholat/Berhalangan disembunyikan pada hari Jumat.) Bila suatu hari
+   diatur **Tanpa Sholat** di Pengaturan Jadwal, yang tampil hanya Absen
+   Datang dan Absen Pulang, sama seperti aplikasi sebenarnya. Hari Libur
+   tetap memblokir semua mode.
 
 ## Fitur (sama seperti Versi 2.2)
 

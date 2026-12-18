@@ -189,7 +189,7 @@ function buatDataContoh(){
   if (!db.absensi_siswa_qr) db.absensi_siswa_qr = {};
   var datang = ["06:38","06:42","06:45","06:47","06:50","06:52","06:55","06:57","06:59","07:12","06:44","06:49"];
   hari.forEach(function(d, hi){
-    var tgl = kunciTanggal(d), jumat = d.getDay() === 5, terakhir = hi === hari.length - 1;
+    var tgl = kunciTanggal(d), terakhir = hi === hari.length - 1;
     var jp = jamPulangBawaan(d);
     roster.forEach(function(s, i){
       var rec = { tanggal: tgl, nis: s.nis, nama: s.nama, kelas: s.kelas };
@@ -197,7 +197,7 @@ function buatDataContoh(){
         rec.masuk = datang[i % datang.length];
         rec.terlambat = rec.masuk > "07:00";
         rec.asal = { masuk: "scan" };
-        if (!jumat && lengkap.sholat){
+        if (lengkap.sholat){ /* demo: sholat contoh juga di hari Jumat */
           if (lengkap.halangan){ rec.sholat = "berhalangan"; rec.halanganJam = "11:50"; }
           else { rec.sholat = "sudah"; rec.sholatJam = tambahMenit("11:45", i % 10); }
           rec.asal.sholat = "scan";
@@ -206,7 +206,8 @@ function buatDataContoh(){
       }
       if (terakhir){
         /* Hari terakhir: 8 datang (5 sudah sholat, 1 berhalangan, 4 sudah
-           pulang), 1 sakit, 3 belum hadir. Jumat tanpa sholat di sekolah. */
+           pulang), 1 sakit, 3 belum hadir — termasuk bila hari terakhir
+           Jumat, karena di demo keempat mode selalu tampil. */
         if (i < 8) hadir({ sholat: i < 6, halangan: i === 5, pulang: i < 4 });
         else if (i === 8) rec.absen = { jenis: "sakit", keterangan: "Sakit" };
         else return; /* belum hadir / alpa contoh */
@@ -576,7 +577,7 @@ window.aturUlangDemo = function(kosongkan){
       </button>
     </div>
     <div class="mode-banner hidden" id="modeBanner" role="status"></div>
-    <p class="lead hidden" id="modeJumatNote" style="margin:0 0 10px"><b>Jumat:</b> tidak ada sholat di sekolah &mdash; siswa pulang pukul 11.00, sebelum sholat Dhuhur.</p>
+    <p class="lead hidden" id="modeJumatNote" style="margin:0 0 10px"></p>
 
     <div class="card cam-card">
       <h3 style="margin-top:0" class="hidden">📷 Pemindai Kamera — Scan QR Kartu Siswa</h3>
@@ -1948,9 +1949,11 @@ function statusSholat(dateKey, nis){
      siswa yang ditandai Sakit/Izin wali kelas tetap sakit/izin, dan Alpa
      di atas tetap jalan — supaya Alpa Jumat tetap dihitung. */
   if (isTanpaSholat(dateKey) && !(rec.absen && !rec.masuk)) return "tanpaSholat"; /* hari tanpa jadwal sholat dhuhur — bukan Tidak Sholat */
+  /* Demo: catatan Sholat/Berhalangan hari Jumat tampil apa adanya;
+     tanpa catatan, Jumat tetap netral "jumat" (bukan Tidak Sholat). */
+  if (rec.sholat === "sudah" && !(rec.absen && !rec.masuk)) return "sudah";
+  if (rec.sholat === "berhalangan" && !(rec.absen && !rec.masuk)) return "berhalangan";
   if (hariJumat(dateKey) && !(rec.absen && !rec.masuk)) return "jumat";
-  if (rec.sholat === "sudah") return "sudah";
-  if (rec.sholat === "berhalangan") return "berhalangan";
   if (rec.absen && !rec.masuk) return rec.absen.jenis; /* "sakit" | "izin": tidak hadir dengan keterangan wali kelas */
   /* Pulang sebelum awal waktu sholat dhuhur (JADWAL.awalSholat, bawaan 11:31
      — Kemenag setempat): siswa sudah tidak di sekolah saat waktu sholat,
@@ -2222,14 +2225,13 @@ modeBtns.forEach(function(b){
     renderScan();
   });
 });
-/* Jumat: tidak ada sholat di sekolah (pulang 11.00, sebelum sholat Dhuhur).
-   Sembunyikan tombol mode Sholat Dhuhur dan Scan Berhalangan; bila mode
-   aktif salah satunya (mis. ditinggal dari hari sebelumnya), kembali ke
-   Datang. Catatan Jumat ditampilkan di bawah tombol mode (#modeJumatNote). */
+/* Demo: keempat kartu mode tampil pada hari biasa dan hari Jumat.
+   Hanya hari Tanpa Sholat yang menyembunyikan Sholat/Berhalangan
+   (cukup Datang + Pulang, seperti aplikasi sebenarnya). Catatan
+   Jumat tidak ditampilkan di demo. */
 function terapkanModeJumat(){
-  var jumat = new Date().getDay() === 5;
   var tanpa = isTanpaSholat(keyOf(new Date()));
-  var sembunyi = jumat || !!tanpa; /* tanpa jadwal sholat: sama seperti Jumat */
+  var sembunyi = !!tanpa;
   modeBtns.forEach(function(b){
     var m = b.getAttribute("data-mode");
     if (m === "sholat" || m === "halangan") b.classList.toggle("hidden", sembunyi);
@@ -2242,7 +2244,6 @@ function terapkanModeJumat(){
   if (nb){
     nb.classList.toggle("hidden", !sembunyi);
     if (tanpa) nb.innerHTML = "<b>Tidak ada jadwal sholat:</b> hari ini tidak ada sholat dhuhur di sekolah" + (tanpa.alasan ? " (" + escHtml(tanpa.alasan) + ")" : "") + ".";
-    else if (jumat) nb.innerHTML = "<b>Jumat:</b> tidak ada sholat di sekolah &mdash; siswa pulang pukul 11.00, sebelum sholat Dhuhur.";
   }
   return sembunyi;
 }
@@ -2418,13 +2419,7 @@ async function doScan(nisRaw, asal){
     flash("bad", "Mode "+MODE_INFO[scanMode].label+" tidak tersedia hari ini — tidak ada jadwal sholat dhuhur di sekolah" + (entriTanpa.alasan ? " (" + entriTanpa.alasan + ")" : "") + ".");
     return;
   }
-  /* Jumat: tidak ada sholat di sekolah — tolak mode Sholat/Berhalangan
-     (tombolnya sudah disembunyikan; ini pengaman bila mode masih aktif
-     dari hari sebelumnya atau lewat pemindai kamera). */
-  if ((scanMode === "sholat" || scanMode === "halangan") && new Date().getDay() === 5){
-    flash("bad", "Mode "+MODE_INFO[scanMode].label+" tidak tersedia pada hari Jumat — tidak ada sholat di sekolah (pulang 11.00, sebelum sholat Dhuhur).");
-    return;
-  }
+  /* Demo: mode Sholat/Berhalangan tetap bisa dipakai hari Jumat. */
   /* Cek ganda lintas perangkat: bila guru lain sudah mencatat mode ini hari ini (di database lokal demo),
      tolak — jangan rekam dua kali. Bila offline, pemeriksaan hanya memakai data di HP ini. */
   var remoteSudah = await sudahTercatatOnline(k, nis, scanMode);
@@ -3628,7 +3623,7 @@ function entriKoreksiSemua(dateKey, nis){
    selalu tampil, 13 Des 2026). */
 function entriKoreksi(dateKey, nis){
   var semua = entriKoreksiSemua(dateKey, nis);
-  if (!hariJumat(dateKey) && !isTanpaSholat(dateKey)) return semua;
+  if (!isTanpaSholat(dateKey)) return semua; /* demo: Jumat entri sholat/halangan ikut */
   return semua.filter(function(e){ return e.kunci !== "sholat" && e.kunci !== "halangan"; });
 }
 function renderKoreksi(s){
@@ -3663,7 +3658,7 @@ function renderKoreksi(s){
      dihapus per-mode, tetapi tanpa Ubah Mode karena mode tujuan sholat
      tidak tersedia hari itu). Tanda Sakit/Izin dan alpa tampil sebagai
      baris tambahan di bawah empat baris itu. */
-  var tanpaJadwalSholat = hariJumat(dateKey) || isTanpaSholat(dateKey);
+  var tanpaJadwalSholat = isTanpaSholat(dateKey); /* demo: Jumat baris sholat/halangan normal */
   ["datang","sholat","halangan","pulang"].forEach(function(kunci){
     var e = tercatat[kunci];
     var baris = document.createElement("div");
@@ -3777,7 +3772,7 @@ function mintaUbahMode(s, dateKey, e){
      tanpa pindah mode. */
   var pilihan = ["datang","sholat","halangan","pulang"];
   /* Jumat & hari tanpa jadwal sholat: tidak ada sholat di sekolah — sholat/halangan bukan mode tujuan. */
-  if (hariJumat(dateKey) || isTanpaSholat(dateKey)) pilihan = ["datang","pulang"];
+  if (isTanpaSholat(dateKey)) pilihan = ["datang","pulang"]; /* demo: Jumat semua mode tujuan */
   var box = document.getElementById("koreksiKonfirm");
   var jp = jamPulangFor(parseKey(dateKey));
   box.innerHTML = '<div class="card"><h3 style="margin-top:0">Ubah Mode — '+escHtml(s.nama)+'</h3>'
@@ -3822,9 +3817,9 @@ function mintaUbahMode(s, dateKey, e){
 function simpanUbahMode(s, dateKey, e, modeBaru, jamBaru){
   var rec = getRecord(dateKey, s.nis);
   if (!rec){ flashKoreksi("bad", "Catatan sudah berubah — muat ulang daftar."); return; }
-  /* Jumat & hari tanpa jadwal sholat: sholat/halangan bukan mode tujuan (tidak ada sholat di sekolah). */
-  if ((hariJumat(dateKey) || isTanpaSholat(dateKey)) && (modeBaru === "sholat" || modeBaru === "halangan")){
-    flashKoreksi("bad", "Mode "+MODE_LABEL[modeBaru]+" tidak tersedia pada " + (isTanpaSholat(dateKey) ? "tanggal tanpa jadwal sholat" : "hari Jumat") + " — tidak ada sholat di sekolah.");
+  /* Demo: sholat/halangan bukan mode tujuan hanya pada hari Tanpa Sholat. */
+  if (isTanpaSholat(dateKey) && (modeBaru === "sholat" || modeBaru === "halangan")){
+    flashKoreksi("bad", "Mode "+MODE_LABEL[modeBaru]+" tidak tersedia pada tanggal tanpa jadwal sholat — tidak ada sholat di sekolah.");
     return;
   }
   /* jamBaru tidak diisi pemanggil lama → pakai jam lama (kompatibel). */
@@ -4026,7 +4021,7 @@ function modeKoreksiTersedia(dateKey, nis){
   /* Sholat Dhuhur dan Berhalangan berbagi medan `sholat`: slot itu hanya
      kosong bila rec.sholat belum terisi. Jumat & hari tanpa jadwal sholat
      tidak ditawarkan (tidak ada sholat di sekolah). */
-  if ((!rec || !rec.sholat) && !hariJumat(dateKey) && !isTanpaSholat(dateKey)){
+  if ((!rec || !rec.sholat) && !isTanpaSholat(dateKey)){ /* demo: Jumat ditawarkan */
     out.push("sholat"); out.push("halangan");
   }
   if (!rec || !rec.pulang) out.push("pulang");
@@ -4127,10 +4122,8 @@ function simpanTambahCatatan(s, dateKey, pilihan){
     return tolak("Sholat Dhuhur dan Berhalangan tidak bisa ditambahkan sekaligus — pilih salah satu.");
   if (dipilih.absen && (dipilih.datang || dipilih.sholat || dipilih.halangan || dipilih.pulang))
     return tolak("Sakit/Izin tidak bisa digabung dengan catatan hadir (Datang/Sholat/Berhalangan/Pulang) — pilih salah satu.");
-  if ((hariJumat(dateKey) || isTanpaSholat(dateKey)) && (dipilih.sholat || dipilih.halangan))
-    return tolak("Mode Sholat Dhuhur/Berhalangan tidak tersedia pada "
-      + (isTanpaSholat(dateKey) ? "tanggal tanpa jadwal sholat" : "hari Jumat")
-      + " — tidak ada sholat di sekolah.");
+  if (isTanpaSholat(dateKey) && (dipilih.sholat || dipilih.halangan)) /* demo: Jumat boleh */
+    return tolak("Mode Sholat Dhuhur/Berhalangan tidak tersedia pada tanggal tanpa jadwal sholat — tidak ada sholat di sekolah.");
   var recAda = getRecord(dateKey, s.nis);
   /* Mode yang sudah ada catatannya tidak ditimpa — arahkan ke Ubah Mode.
      Sholat/Berhalangan berbagi medan `sholat`: bila salah satu sudah
@@ -4356,7 +4349,7 @@ function renderLapHariIni(){
   document.getElementById("lapHariJudul").textContent = hariIni ? "Laporan Hari Ini" : "Laporan";
   document.getElementById("lapHariIniTgl").textContent = fmtTgl(parseKey(dateKey));
   var jumat = hariJumat(dateKey);
-  document.getElementById("lapJumatNote").style.display = jumat ? "" : "none";
+  document.getElementById("lapJumatNote").style.display = "none"; /* demo: catatan Jumat tidak ditampilkan */
   /* Hari libur kebijakan sekolah: tampilkan catatan libur dan ketiga
      daftar kosong/netral. */
   var liburHari = isLibur(dateKey);
