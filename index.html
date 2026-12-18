@@ -666,7 +666,7 @@ window.aturUlangDemo = function(kosongkan){
     </div>
     <div id="guruPanel" class="hidden">
       <h2>Rekap Wali Kelas</h2>
-      <p class="lead" id="rekapIntro">Data 12 siswa contoh kelas 7A, 8B, dan 9C (versi demo). Rekap hanya Harian dan hanya untuk dilihat (tidak ada unduhan): tampilan Harian menampilkan Datang, Sholat Dhuhur, dan Pulang per siswa untuk tanggal yang dipilih — pilih Kelas untuk melihat kondisi kelas yang diampu hari itu. Laporan Mingguan dan Bulanan ada di menu Laporan; aturan jam (masuk, batas terlambat, pulang per hari) hanya dapat diubah oleh super admin di halaman Pengaturan.</p>
+      <p class="lead" id="rekapIntro">Data 12 siswa contoh kelas VII A, VIII B, dan IX C (versi demo). Rekap hanya Harian dan hanya untuk dilihat (tidak ada unduhan): tampilan Harian menampilkan Datang, Sholat Dhuhur, dan Pulang per siswa untuk tanggal yang dipilih — pilih Kelas untuk melihat kondisi kelas yang diampu hari itu. Laporan Mingguan dan Bulanan ada di menu Laporan; aturan jam (masuk, batas terlambat, pulang per hari) hanya dapat diubah oleh super admin di halaman Pengaturan.</p>
 
       <div class="card" style="margin-bottom:18px">
         <h3 style="margin-top:0">Tandai Sakit / Izin — oleh Wali Kelas</h3>
@@ -706,7 +706,7 @@ window.aturUlangDemo = function(kosongkan){
         <div class="toolbar">
           <label>Tanggal <input type="date" id="tglHarian" /></label>
           <label>Kelas
-            <select id="kelasHarian"><option value="">Semua kelas</option><option value="VII A">7A</option><option value="VIII B">8B</option><option value="IX C">9C</option></select>
+            <select id="kelasHarian"><option value="">Semua kelas</option><option value="VII A">VII A</option><option value="VIII B">VIII B</option><option value="IX C">IX C</option></select>
           </label>
           <button class="btn" id="lihatHarian">👁 Lihat</button>
         </div>
@@ -831,7 +831,7 @@ window.aturUlangDemo = function(kosongkan){
           <label>Tanggal akhir <input type="date" id="lapTglAkhir" /></label>
         </span>
         <label>Kelas
-          <select id="lapKelas"><option value="">Semua kelas</option><option value="VII A">7A</option><option value="VIII B">8B</option><option value="IX C">9C</option></select>
+          <select id="lapKelas"><option value="">Semua kelas</option><option value="VII A">VII A</option><option value="VIII B">VIII B</option><option value="IX C">IX C</option></select>
         </label>
       </div>
       <div class="manual" style="margin:0">
@@ -1023,7 +1023,6 @@ var feed = []; /* {teks, jam, jenis} terbaru di depan */
    oleh Mas Budi di database lokal demo Console — sebelum itu aplikasi tetap jalan penuh secara
    lokal (scan + rekap dari data HP ini) dan antrean terkirim begitu aturan aktif. */
 var KELAS_LIST = ["VII A","VIII B","IX C"]; /* demo: kelas 12 siswa contoh */
-var LABEL_KELAS = {"VII A":"7A","VIII B":"8B","IX C":"9C"}; /* demo: label tampil pilihan kelas */
 var FB_DB = null;
 var IDB_DB = null;
 var OUTBOX = {}; /* docId -> {docId, fields, hapus} : cermin antrean di IndexedDB */
@@ -1775,7 +1774,7 @@ function buatKelolaSiswa(){
   if (!kartu) return;
   var div = document.createElement("div");
   div.id = "kelola-siswa";
-  var opsiKelas = KELAS_LIST.map(function(k){ return '<option value="' + k + '">' + (LABEL_KELAS[k] || k) + '</option>'; }).join(""); /* demo: label 7A/8B/9C */
+  var opsiKelas = KELAS_LIST.map(function(k){ return '<option value="' + k + '">' + k + '</option>'; }).join("");
   div.innerHTML =
     '<div class="card" style="margin-bottom:18px">' +
     '<h3 style="margin-top:0">🧑‍🎓 Kelola Siswa</h3>' +
@@ -2832,8 +2831,8 @@ var cariKartuQ = ""; /* kata kunci pencari kartu siswa (14 Nov 17.31 WIB) */
   if (dlStatus) grid.parentNode.insertBefore(dlStatus, grid);
   kelasKartuSel = document.getElementById("kelasKartu");
   var op0 = document.createElement("option"); op0.value = ""; op0.textContent = "Semua kelas"; kelasKartuSel.appendChild(op0);
-  KELAS_LIST.forEach(function(k){ var op = document.createElement("option"); op.value = k; op.textContent = LABEL_KELAS[k] || k; kelasKartuSel.appendChild(op); }); /* demo: label 7A/8B/9C */
-  kelasKartuSel.value = "VII A"; /* demo: default kartu kelas 7A */
+  KELAS_LIST.forEach(function(k){ var op = document.createElement("option"); op.value = k; op.textContent = k; kelasKartuSel.appendChild(op); });
+  kelasKartuSel.value = "VII A"; /* demo: default kartu kelas VII A */
   kelasKartuSel.addEventListener("change", renderKartu);
   document.getElementById("cariKartu").addEventListener("input", function(){
     cariKartuQ = this.value.trim();

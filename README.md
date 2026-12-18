@@ -30,7 +30,7 @@ fiturnya sama persis dengan aplikasi sebenarnya, dengan perbedaan:
    Datang dan Absen Pulang, sama seperti aplikasi sebenarnya. Hari Libur
    tetap memblokir semua mode.
 7. **Pilihan kelas sesuai data contoh** — semua filter dan form kelas hanya
-   berisi Semua kelas, 7A, 8B, dan 9C (tiga kelas 12 siswa contoh),
+   berisi Semua kelas, VII A, VIII B, dan IX C (tiga kelas 12 siswa contoh),
    termasuk kelas siswa pindahan di Kelola Siswa.
 
 ## Fitur (sama seperti Versi 2.2)
