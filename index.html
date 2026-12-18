@@ -624,7 +624,7 @@ window.aturUlangDemo = function(kosongkan){
     <div id="cadanganPanel" class="hidden">
       <div class="card">
         <h3 style="margin-top:0" id="scanCardTitle">Absen Manual - Ketuk Nama Siswa</h3>
-        <p class="lead" style="margin:0 0 10px"><b>Pengingat:</b> Untuk mengizinkan anak yang tidak masuk, gunakan menu Rekap &rarr; Berhalangan, bukan scan di sini.</p>
+        <p class="lead" style="margin:0 0 10px"><b>Pengingat:</b> Untuk mengizinkan anak yang tidak masuk, gunakan menu Rekap Wali Kelas, bukan scan di sini.</p>
         <div class="manual">
           <input id="manualNis" placeholder="Ketik NAMA atau NIS" aria-label="Ketik NIS atau nama siswa" />
           <button class="btn" id="manualBtn">Scan NIS Ini</button>
@@ -1777,7 +1777,7 @@ function buatKelolaSiswa(){
   div.innerHTML =
     '<div class="card" style="margin-bottom:18px">' +
     '<h3 style="margin-top:0">🧑‍🎓 Kelola Siswa</h3>' +
-    '<p class="lead lead-kecil">Siswa yang keluar bisa <b>dinonaktifkan</b> — namanya hilang dari Scan, Rekap, dan Pengaturan, dan kartunya tidak bisa dipindai lagi. Siswa pindahan bisa <b>ditambahkan</b> — kartunya langsung bisa diunduh di daftar kartu di atas. Pada versi demo perubahan hanya tersimpan di <b>perangkat ini</b> dan tidak dikirim ke mana pun. Halaman ini khusus <b>super admin</b>.</p>' +
+    '<p class="lead lead-kecil">Siswa yang keluar bisa <b>dinonaktifkan</b> — namanya hilang dari Scan, Rekap Wali Kelas, dan Pengaturan, dan kartunya tidak bisa dipindai lagi. Siswa pindahan bisa <b>ditambahkan</b> — kartunya langsung bisa diunduh di daftar kartu di atas. Pada versi demo perubahan hanya tersimpan di <b>perangkat ini</b> dan tidak dikirim ke mana pun. Halaman ini khusus <b>super admin</b>.</p>' +
     '<p class="cam-status" id="kelolaJumlah" role="status"></p>' +
     '<h4 style="margin-bottom:6px">Siswa Aktif — Nonaktifkan</h4>' +
     '<input id="kelolaCari" placeholder="Ketik NAMA atau NIS" aria-label="Cari siswa aktif" style="width:100%;max-width:320px" />' +
@@ -1809,7 +1809,7 @@ function buatKelolaSiswa(){
     var b = e.target.closest ? e.target.closest("[data-nonaktif]") : null;
     if (!b) return;
     var s = siswaMentahByNis(b.getAttribute("data-nonaktif"));
-    if (s && !confirm("Nonaktifkan " + s.nama + " (" + s.kelas + ", NIS " + s.nis + ")?\nSiswa tidak akan muncul lagi di Scan, Rekap, dan Pengaturan. Kartunya tidak bisa dipindai lagi. Bisa diaktifkan lagi nanti.")) return;
+    if (s && !confirm("Nonaktifkan " + s.nama + " (" + s.kelas + ", NIS " + s.nis + ")?\nSiswa tidak akan muncul lagi di Scan, Rekap Wali Kelas, dan Pengaturan. Kartunya tidak bisa dipindai lagi. Bisa diaktifkan lagi nanti.")) return;
     nonaktifkanSiswa(b.getAttribute("data-nonaktif"));
   });
   document.getElementById("kelolaDaftarNonaktif").addEventListener("click", function(e){
