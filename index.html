@@ -340,7 +340,10 @@ window.aturUlangDemo = function(kosongkan){
   .feed .t{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
   /* ---------- belum hadir / belum pulang hari ini (8 Des; daftar vertikal, 5 nama terlihat lalu bergulir) ---------- */
   .blm-list{margin-top:10px;padding-top:6px;border-top:1px solid var(--line);max-height:calc(8.8em + 29px);overflow-y:auto;overflow-x:hidden}
-  .blm-row{font-weight:600;line-height:1.6;padding:2px 0;overflow-wrap:break-word}\n  /* ---------- teks penjelasan kecil (13 Des) ---------- */\n  .lead-kecil{font-size:.5em} /* penjelasan Pengaturan: 50% ukuran semula (13 Des 22.51, semula 70%) */\n  .teks50{font-size:.5em} /* periode + legenda Laporan: 50% (13 Des 22.51, semula 70%) */
+  .blm-row{font-weight:600;line-height:1.6;padding:2px 0;overflow-wrap:break-word}
+  /* ---------- daftar libur / tanpa sholat bergulir (21 Des; +-5 baris terlihat, entri terakhir di atas) ---------- */
+  .daftar-gulir{max-height:calc(15em + 10px);overflow-y:auto;overflow-x:hidden}
+  /* ---------- teks penjelasan kecil (13 Des) ---------- */\n  .lead-kecil{font-size:.5em} /* penjelasan Pengaturan: 50% ukuran semula (13 Des 22.51, semula 70%) */\n  .teks50{font-size:.5em} /* periode + legenda Laporan: 50% (13 Des 22.51, semula 70%) */
   .flash{border-radius:var(--radius);padding:14px 16px;font-weight:700;margin-bottom:14px;display:none}
   .flash.show{display:block}
   .flash.ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok)}
@@ -1715,8 +1718,14 @@ function buatPengaturanAdmin(){
     '<label>Alasan (opsional) <input type="text" id="liburAlasan" placeholder="mis. Libur kebijakan sekolah" maxlength="120"></label>' +
     '<button class="btn" id="liburTambahBtn" type="button">Tambah</button>' +
     '</div>' +
+    '<div class="toolbar">' +
+    '<label>Rentang mulai <input type="date" id="liburAwal"></label>' +
+    '<label>Rentang sampai <input type="date" id="liburAkhir"></label>' +
+    '<button class="btn" id="liburRentangBtn" type="button">Tambah Rentang</button>' +
+    '</div>' +
+    '<p class="lead lead-kecil">Rentang menambahkan sekaligus hari Senin&ndash;Jumat di antara kedua tanggal (maksimal 31 hari); Sabtu/Minggu dan tanggal yang sudah ada dilewati. Alasan di atas dipakai juga untuk rentang. Daftar di bawah bergulir &mdash; entri terakhir yang dimasukkan tampil paling atas.</p>' +
     '<p class="lead" id="liburErr" role="status"></p>' +
-    '<div id="liburDaftar"></div>' +
+    '<div class="daftar-gulir" id="liburDaftar"></div>' +
     '<p class="lead" id="liburIngat" style="display:none">Daftar libur berubah &mdash; ketuk <b>Simpan Jadwal</b> di bawah agar tersimpan dan tersimpan di perangkat ini (demo).</p>' +
     '<h4 style="margin:14px 0 6px">🕌 Hari Tanpa Sholat Dhuhur</h4>' +
     '<p class="lead lead-kecil">Tanggal di bawah ini tetap masuk sekolah (bukan libur) — hanya saja tidak ada jadwal sholat dhuhur di sekolah (mis. minggu SAS, pulang lebih awal). Pada tanggal itu tombol mode Sholat/Berhalangan disembunyikan, scan sholat/berhalangan ditolak, dan kolom sholat di rekap tampil "—" (bukan Tidak Sholat). Datang/Pulang tetap tercatat normal. Tanggal lampau boleh ditambahkan.</p>' +
@@ -1730,9 +1739,9 @@ function buatPengaturanAdmin(){
     '<label>Rentang sampai <input type="date" id="tanpaSholatAkhir"></label>' +
     '<button class="btn" id="tanpaSholatRentangBtn" type="button">Tambah Rentang</button>' +
     '</div>' +
-    '<p class="lead lead-kecil">Rentang menambahkan sekaligus hari Senin&ndash;Jumat di antara kedua tanggal (maksimal 31 hari); Sabtu/Minggu, tanggal yang sudah ada, dan tanggal libur dilewati. Alasan di atas dipakai juga untuk rentang.</p>' +
+    '<p class="lead lead-kecil">Rentang menambahkan sekaligus hari Senin&ndash;Jumat di antara kedua tanggal (maksimal 31 hari); Sabtu/Minggu, tanggal yang sudah ada, dan tanggal libur dilewati. Alasan di atas dipakai juga untuk rentang. Daftar di bawah bergulir &mdash; entri terakhir yang dimasukkan tampil paling atas.</p>' +
     '<p class="lead" id="tanpaSholatErr" role="status"></p>' +
-    '<div id="tanpaSholatDaftar"></div>' +
+    '<div class="daftar-gulir" id="tanpaSholatDaftar"></div>' +
     '<p class="lead" id="tanpaSholatIngat" style="display:none">Daftar tanpa sholat berubah &mdash; ketuk <b>Simpan Jadwal</b> di bawah agar tersimpan dan tersimpan di perangkat ini (demo).</p>' +
     '<button class="btn gold" id="setSimpanBtn" type="button">Simpan Jadwal</button>' +
     '<p class="cam-status lead-kecil" id="setStatus" role="status"></p>' +
@@ -1746,6 +1755,7 @@ function buatPengaturanAdmin(){
   /* (8 Des) Hari Libur kebijakan sekolah: Tambah/Hapus mengubah daftar
      di HP ini; yang menyimpan ke server adalah Simpan Jadwal. */
   document.getElementById("liburTambahBtn").addEventListener("click", tambahLibur);
+  document.getElementById("liburRentangBtn").addEventListener("click", tambahRentangLibur);
   document.getElementById("liburDaftar").addEventListener("click", function(ev){
     var b = ev.target && ev.target.closest ? ev.target.closest("[data-hapus-libur]") : null;
     if (b) hapusLibur(b.getAttribute("data-hapus-libur"));
@@ -3218,12 +3228,18 @@ document.getElementById("camStartBtn").addEventListener("click", function(){
    rekap hari itu langsung tampil "Libur" tanpa mengubah catatan yang ada.
    Aturan database lokal demo config/jadwal TIDAK perlu diubah: aturan hanya
    mensyaratkan jamMasuk & batasTerlambat berupa string; field baru libur
-   diizinkan. */
+   diizinkan. Rentang tanggal (21 Des, meniru rentang Hari Tanpa Sholat):
+   menambahkan sekaligus hari Senin–Jumat di rentang itu (maksimal 31
+   hari; Sabtu/Minggu dan tanggal yang sudah ada di daftar dilewati),
+   alasan yang sama untuk semua tanggal. Daftar tampil BERGULIR
+   (.daftar-gulir, +-5 baris) dengan entri TERAKHIR dimasukkan paling
+   atas: daftar tersimpan urut masuknya (tambah = tempel di akhir, tidak
+   diurutkan ulang), tampilannya dibalik; entri lama tersembunyi di
+   bawah dan terlihat dengan menggulir kotak daftar. */
 function renderDaftarLibur(){
   var el = document.getElementById("liburDaftar");
   if (!el) return;
-  var daftar = (typeof JADWAL !== "undefined" && JADWAL && Array.isArray(JADWAL.libur)) ? JADWAL.libur.slice() : [];
-  daftar.sort(function(a,b){ var ta=(a&&typeof a==="object")?a.tanggal:a, tb=(b&&typeof b==="object")?b.tanggal:b; return ta < tb ? -1 : ta > tb ? 1 : 0; });
+  var daftar = (typeof JADWAL !== "undefined" && JADWAL && Array.isArray(JADWAL.libur)) ? JADWAL.libur.slice().reverse() : [];
   if (!daftar.length){ el.innerHTML = '<p class="lead">Belum ada tanggal libur kebijakan sekolah.</p>'; return; }
   el.innerHTML = daftar.map(function(e){
     var tgl = (e && typeof e === "object") ? e.tanggal : e;
@@ -3234,25 +3250,59 @@ function renderDaftarLibur(){
       '<button type="button" class="btn" data-hapus-libur="' + escHtml(String(tgl)) + '">Hapus</button></div>';
   }).join("");
 }
+function _liburSudahAda(tgl){
+  return (JADWAL.libur || []).some(function(e){ var t=(e&&typeof e==="object")?e.tanggal:e; return String(t)===tgl; });
+}
+function _liburAlasan(){
+  var alsEl = document.getElementById("liburAlasan");
+  return alsEl ? alsEl.value.replace(/\s+/g," ").trim().slice(0,120) : "";
+}
 function tambahLibur(){
-  var tglEl = document.getElementById("liburTgl"), alsEl = document.getElementById("liburAlasan");
+  var tglEl = document.getElementById("liburTgl");
   var err = document.getElementById("liburErr");
   var tgl = tglEl ? tglEl.value : "";
-  var alasan = alsEl ? alsEl.value.replace(/\s+/g," ").trim().slice(0,120) : "";
+  var alasan = _liburAlasan();
   if (err) err.textContent = "";
   if (!tgl){ if (err) err.textContent = "Pilih dulu tanggal liburnya."; return; }
   if (!Array.isArray(JADWAL.libur)) JADWAL.libur = [];
-  var ada = JADWAL.libur.some(function(e){ var t=(e&&typeof e==="object")?e.tanggal:e; return String(t)===tgl; });
-  if (ada){ if (err) err.textContent = "Tanggal " + tgl + " sudah ada di daftar libur."; return; }
+  if (_liburSudahAda(tgl)){ if (err) err.textContent = "Tanggal " + tgl + " sudah ada di daftar libur."; return; }
   JADWAL.libur.push({tanggal:tgl, alasan:alasan});
-  JADWAL.libur.sort(function(a,b){ return a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0; });
   renderDaftarLibur();
   if (tglEl) tglEl.value = "";
+  var alsEl = document.getElementById("liburAlasan");
   if (alsEl) alsEl.value = "";
   var ingat = document.getElementById("liburIngat");
   if (ingat) ingat.style.display = "";
   var st = document.getElementById("setStatus");
   if (st) st.textContent = "Tanggal libur ditambahkan ke daftar — ketuk Simpan Jadwal agar tersimpan di perangkat ini (demo).";
+}
+function tambahRentangLibur(){
+  var aEl = document.getElementById("liburAwal"), bEl = document.getElementById("liburAkhir");
+  var err = document.getElementById("liburErr");
+  var a = aEl ? aEl.value : "", b = bEl ? bEl.value : "";
+  var alasan = _liburAlasan();
+  if (err) err.textContent = "";
+  if (!a || !b){ if (err) err.textContent = "Pilih tanggal mulai dan tanggal sampai untuk rentang."; return; }
+  if (b < a){ if (err) err.textContent = "Tanggal sampai tidak boleh sebelum tanggal mulai."; return; }
+  var da = parseKey(a), db = parseKey(b);
+  if (Math.round((db - da) / 86400000) + 1 > 31){ if (err) err.textContent = "Rentang maksimal 31 hari — persempit tanggalnya."; return; }
+  if (!Array.isArray(JADWAL.libur)) JADWAL.libur = [];
+  var tambah = 0, lewati = 0;
+  var x = new Date(da);
+  while (x <= db){
+    var g = x.getDay();
+    var k = keyOf(x);
+    if (g < 1 || g > 5) lewati++;
+    else if (_liburSudahAda(k)) lewati++;
+    else { JADWAL.libur.push({tanggal:k, alasan:alasan}); tambah++; }
+    x.setDate(x.getDate()+1);
+  }
+  renderDaftarLibur();
+  if (err) err.textContent = tambah ? ("Ditambahkan " + tambah + " tanggal libur." + (lewati ? " " + lewati + " tanggal dilewati (sudah ada / akhir pekan)." : "")) : "Tidak ada tanggal yang ditambahkan (semua sudah ada / akhir pekan).";
+  var ingat = document.getElementById("liburIngat");
+  if (ingat && tambah) ingat.style.display = "";
+  var st = document.getElementById("setStatus");
+  if (st && tambah) st.textContent = "Rentang libur ditambahkan ke daftar — ketuk Simpan Jadwal agar tersimpan di perangkat ini (demo).";
 }
 function hapusLibur(tgl){
   if (!Array.isArray(JADWAL.libur)) return;
@@ -3281,8 +3331,9 @@ function hapusLibur(tgl){
 function renderDaftarTanpaSholat(){
   var el = document.getElementById("tanpaSholatDaftar");
   if (!el) return;
-  var daftar = (typeof JADWAL !== "undefined" && JADWAL && Array.isArray(JADWAL.tanpaSholat)) ? JADWAL.tanpaSholat.slice() : [];
-  daftar.sort(function(a,b){ var ta=(a&&typeof a==="object")?a.tanggal:a, tb=(b&&typeof b==="object")?b.tanggal:b; return ta < tb ? -1 : ta > tb ? 1 : 0; });
+  /* (21 Des) Daftar bergulir, entri terakhir dimasukkan paling atas:
+     daftar tersimpan urut masuknya, tampilannya dibalik. */
+  var daftar = (typeof JADWAL !== "undefined" && JADWAL && Array.isArray(JADWAL.tanpaSholat)) ? JADWAL.tanpaSholat.slice().reverse() : [];
   if (!daftar.length){ el.innerHTML = '<p class="lead">Belum ada tanggal tanpa sholat dhuhur.</p>'; return; }
   el.innerHTML = daftar.map(function(e){
     var tgl = (e && typeof e === "object") ? e.tanggal : e;
@@ -3310,7 +3361,6 @@ function tambahTanpaSholat(){
   if (!Array.isArray(JADWAL.tanpaSholat)) JADWAL.tanpaSholat = [];
   if (_tanpaSholatSudahAda(tgl)){ if (err) err.textContent = "Tanggal " + tgl + " sudah ada di daftar tanpa sholat."; return; }
   JADWAL.tanpaSholat.push({tanggal:tgl, alasan:alasan});
-  JADWAL.tanpaSholat.sort(function(a,b){ return a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0; });
   renderDaftarTanpaSholat();
   if (tglEl) tglEl.value = "";
   var ingat = document.getElementById("tanpaSholatIngat");
@@ -3339,7 +3389,6 @@ function tambahRentangTanpaSholat(){
     else { JADWAL.tanpaSholat.push({tanggal:k, alasan:alasan}); tambah++; }
     x.setDate(x.getDate()+1);
   }
-  JADWAL.tanpaSholat.sort(function(c,d){ return c.tanggal < d.tanggal ? -1 : c.tanggal > d.tanggal ? 1 : 0; });
   renderDaftarTanpaSholat();
   if (err) err.textContent = tambah ? ("Ditambahkan " + tambah + " tanggal tanpa sholat." + (lewati ? " " + lewati + " tanggal dilewati (sudah ada / hari libur / akhir pekan)." : "")) : "Tidak ada tanggal yang ditambahkan (semua sudah ada / hari libur / akhir pekan).";
   var ingat = document.getElementById("tanpaSholatIngat");
